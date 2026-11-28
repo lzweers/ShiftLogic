@@ -1,0 +1,12 @@
+services:
+  sandbox:
+    build:
+      context: .
+      dockerfile: Dockerfile.sandbox
+    environment:
+      PORT: 10000
+      SANDBOX_ORIGIN: http://localhost:5175
+    ports:
+      - "127.0.0.1:5175:10000"
+    mem_limit: 512m
+    cpus: 1

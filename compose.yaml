@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shiftlogic
+      POSTGRES_PASSWORD: localdev
+      POSTGRES_DB: shiftlogic
+    volumes:
+      - shiftlogic_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiftlogic -d shiftlogic"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://shiftlogic:localdev@db:5432/shiftlogic
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_BACKEND_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5174:5173"
+    depends_on:
+      - backend
+
+volumes:
+  shiftlogic_pgdata:

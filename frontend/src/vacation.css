@@ -1,0 +1,136 @@
+/* ShiftLogic v0.6 — Vacation planning, scoped to avoid changing the main scheduler */
+.vacation-module{color:#202638;display:flex;flex-direction:column;gap:16px;max-width:2000px;margin:0 auto;}
+.vacation-intro{display:flex;align-items:center;gap:16px;border-bottom:1px solid #d3d8e4;padding:0 0 15px;}
+.vacation-intro-icon{color:#4d5870;display:grid;place-items:center;}
+.vacation-intro h1{font-size:1.9rem;letter-spacing:-.035em;margin:0 0 4px;line-height:1.12;}
+.vacation-intro p{color:#52596b;margin:0;font-size:.84rem;}
+.vacation-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:0 0 1px;}
+.vacation-toolbar>label,.vacation-modal label{display:flex;flex-direction:column;gap:6px;font-size:.7rem;font-weight:700;color:#202638;}
+.vacation-toolbar select,.vacation-modal select,.vacation-modal input,.vacation-modal textarea{background:#f8f9fc;border:1px solid #d8dbe5;color:#202638;border-radius:5px;padding:9px 11px;min-height:38px;}
+.vacation-toolbar select{min-width:122px;max-width:220px;}
+.vacation-toolbar-end{flex:1;}
+.vacation-toolbar button,.vacation-modal button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:5px;min-height:38px;padding:8px 13px;font-weight:730;font-size:.77rem;}
+.vacation-view-switch{display:flex;align-items:center;border:1px solid #d8dbe5;padding:3px;border-radius:5px;background:#f8f9fc;}
+.vacation-view-switch button{border:0;background:transparent;color:#52596b;min-height:30px;padding:7px 17px;}
+.vacation-view-switch button.is-active{color:#226c46;background:#e8f4eb;}
+.vacation-outline{background:#f8f9fc;border:1px solid #d8dbe5;color:#202638;}
+.vacation-outline:hover:not(:is(:disabled,[aria-disabled="true"])){border-color:#d3d8e4;background:#eef0f6;}
+.vacation-approve{background:#f8f9fc;border:1px solid #a9d3b5;color:#226c46;}
+.vacation-approve:hover:not(:is(:disabled,[aria-disabled="true"])){background:#e8f4eb;}
+.vacation-new{background:#e3e6ef;border:1px solid #d3d8e4;color:#4d5870;}
+.vacation-new:hover:not(:is(:disabled,[aria-disabled="true"])){background:#e3e6ef;}
+.vacation-layout{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(500px,.95fr);gap:12px;align-items:start;}
+.vacation-layout--month{grid-template-columns:1fr;}
+.vacation-panel{background:linear-gradient(155deg,#f8f9fc,#f8f9fc);border:1px solid #d8dbe5;border-radius:7px;min-width:0;box-shadow:0 12px 30px #34364c24;overflow:hidden;}
+.vacation-panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;background:#f8f9fc;border-bottom:1px solid #d8dbe5;min-height:51px;}
+.vacation-panel-head>div:first-child{display:flex;align-items:center;gap:9px;min-width:0;}
+.vacation-panel-head svg{color:#226c46;flex:none;}
+.vacation-panel-head h2{margin:0;font-size:1.01rem;line-height:1.1;letter-spacing:-.02em;}
+.vacation-panel-head>span{color:#52596b;font-size:.67rem;text-align:right;}
+.vacation-panel-head>span i{display:inline-block;height:11px;border-left:1px solid #d8dbe5;margin:0 9px;vertical-align:middle;}
+.vacation-year-scroll{overflow-x:auto;min-height:300px;}
+.vacation-year-header,.vacation-year-row{display:grid;grid-template-columns:minmax(165px,38%) minmax(360px,62%);min-width:575px;}
+.vacation-year-header{background:#f8f9fc;align-items:center;border-bottom:1px solid #d8dbe5;}
+.vacation-year-header>b{padding:12px;font-size:.72rem;font-weight:750;}
+.vacation-year-axis{display:grid;grid-template-columns:repeat(12,1fr);height:37px;}
+.vacation-year-axis button{border:0;border-left:1px solid #d8dbe5;background:transparent;color:#202638;font-size:.62rem;padding:3px 0;}
+.vacation-year-axis button:hover,.vacation-year-axis button.selected-month{background:#eef0f6;color:#4d5870;}
+.vacation-year-row{min-height:39px;border-bottom:1px solid #d8dbe5;}
+.vacation-year-row:hover{background:#eef0f6;}
+.vacation-worker{display:flex;align-items:center;gap:8px;overflow:hidden;padding:5px 8px;}
+.vacation-avatar{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;min-width:26px;background:#e3e6ef;color:#202638;font-size:.62rem;font-weight:790;box-shadow:inset 0 0 0 1px #34364c70;}
+.vacation-year-row:nth-child(3n) .vacation-avatar{background:#f0e6f1;}.vacation-year-row:nth-child(3n/**/+1) .vacation-avatar{background:#e3e6ef;}
+.vacation-worker-name{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1;}
+.vacation-worker-name strong{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vacation-worker-name small{font-size:.57rem;color:#52596b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vacation-worker em{font-style:normal;font-size:.6rem;font-weight:750;color:#226c46;background:#e8f4eb;padding:3px 6px;border-radius:99px;white-space:nowrap;}
+.vacation-year-lane{position:relative;min-height:39px;background-image:linear-gradient(to right,#eef0f666 1px,transparent 1px);background-size:8.333333% 100%;background-position:left top;background-repeat:repeat-x;}
+.vacation-range{position:absolute;top:12px;height:15px;padding:0;border:0;border-radius:9px;min-width:3px;cursor:pointer;box-shadow:inset 0 1px 0 #34364c24;}
+.vacation-range--approved,.vacation-dot.approved{background:#4da568;}
+.vacation-range--pending,.vacation-dot.pending{background:#7484a2;}
+.vacation-range--rejected,.vacation-dot.rejected{background:#cf5262;}
+.vacation-range--cancelled{background:#a6adbd;}
+.vacation-range.selected{outline:2px solid #873c7d;outline-offset:2px;z-index:2;}
+.vacation-range:hover{filter:brightness(1.35);}
+.vacation-legend{padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:15px;border-top:1px solid #d8dbe5;font-size:.63rem;color:#202638;}
+.vacation-legend span{display:flex;align-items:center;gap:6px;}
+.vacation-legend span:last-child{color:#52596b;flex:1;justify-content:flex-end;}
+.vacation-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;}
+.vacation-month-nav{display:flex;gap:5px;}
+.vacation-month-nav button{background:#f8f9fc;color:#202638;border:1px solid #d8dbe5;border-radius:4px;padding:5px;display:grid;place-items:center;}
+.vacation-month-nav button:hover{background:#eef0f6;}
+.vacation-month-stats{display:flex;justify-content:space-between;gap:12px;padding:15px 14px;border-bottom:1px solid #d3d8e4;}
+.vacation-month-stats>div{display:grid;grid-template-columns:20px 1fr;gap:2px 8px;min-width:0;flex:1;border-right:1px solid #d8dbe5;padding-right:8px;}
+.vacation-month-stats>div:last-child{border:0;}
+.vacation-month-stats svg{grid-row:1 / 3;color:#4d5870;margin-top:2px;}
+.vacation-month-stats small{color:#52596b;font-size:.62rem;line-height:1.3;}
+.vacation-month-stats strong{font-size:1.17rem;color:#226c46;}
+.vacation-month-scroll{overflow-x:auto;max-width:100%;padding:10px;}
+.vacation-month-grid{display:grid;min-width:750px;}
+.vacation-month-head{background:#eef0f6;color:#202638;border-bottom:1px solid #d8dbe5;min-height:38px;}
+.vacation-day-label{display:flex;align-items:center;gap:6px;font-size:.64rem;padding:5px 7px;border-right:1px solid #d8dbe5;border-bottom:1px solid #d8dbe5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px;}
+.vacation-day-label span:last-child{overflow:hidden;text-overflow:ellipsis;}
+.vacation-avatar--small{width:20px;height:20px;min-width:20px;font-size:.54rem;}
+.vacation-day-header{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.6rem;border-right:1px solid #d8dbe5;padding:2px 0;}
+.vacation-day-header small{font-size:.52rem;color:#52596b;}
+.vacation-day-header.is-weekend,.vacation-day-cell.is-weekend{background-color:#eef0f6;}
+.vacation-day-cell{border-bottom:1px solid #d8dbe5;border-right:1px solid #d3d8e4;min-height:34px;background:transparent;padding:0;}
+button.vacation-day-cell{border-top:6px solid #d3d8e4;border-bottom:6px solid #d3d8e4;min-height:34px;cursor:pointer;border-right:1px solid #d8dbe5;}
+button.vacation-day-cell--approved{background:#4da568;}
+button.vacation-day-cell--pending{background:#7484a2;}
+button.vacation-day-cell--rejected{background:#cf5262;}
+button.vacation-day-cell--cancelled{background:#a6adbd;}
+button.vacation-day-cell.is-selected{box-shadow:inset 0 0 0 2px #31374d16;}
+.vacation-bottom-panels{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px;}
+.vacation-mini-panel{border:1px solid #d8dbe5;border-radius:6px;min-width:0;padding:12px;background:#f8f9fc;}
+.vacation-mini-panel h3{display:flex;gap:7px;align-items:center;margin:0 0 9px;font-size:.83rem;}
+.vacation-mini-panel h3 svg{color:#4d5870;}
+.vacation-mini-panel h3 span{margin-left:auto;font-size:.64rem;border-radius:10px;background:#fbecef;color:#a02f42;padding:3px 8px;}
+.vacation-mini-panel p{font-size:.7rem;color:#52596b;line-height:1.45;margin:9px 0 0;}
+.vacation-overlap{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid #d8dbe5;padding:7px 0;}
+.vacation-overlap:last-child{border:0;}
+.vacation-overlap strong{font-size:.73rem;}
+.vacation-overlap small{font-size:.63rem;color:#52596b;}
+.vacation-number-row{display:flex;justify-content:space-between;gap:8px;font-size:.71rem;border-bottom:1px solid #d8dbe5;padding:8px 0;}
+.vacation-number-row strong{font-size:.8rem;}
+.vacation-number-row strong.has-alert{color:#a02f42;}
+.vacation-mini-panel p.vacation-risk{color:#86520d;}
+.vacation-mini-foot{font-size:.62rem;color:#52596b;padding:0 12px 13px;display:flex;align-items:center;gap:7px;}
+.vacation-requests{margin-top:4px;}
+.vacation-requests-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(230px,.8fr);gap:13px;padding:12px;}
+.vacation-request-list{max-height:255px;overflow:auto;}
+.vacation-request{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:transparent;color:#202638;border:1px solid #d3d8e4;border-radius:4px;padding:9px;width:100%;text-align:left;font-size:.69rem;}
+.vacation-request.active,.vacation-request:hover{background:#eef0f6;border-color:#d3d8e4;}
+.vacation-request strong{min-width:100px;font-size:.72rem;}.vacation-request span:nth-of-type(2){flex:1;}.vacation-request small{color:#52596b;}
+.vacation-request-detail{border:1px solid #d8dbe5;background:#f8f9fc;padding:15px;border-radius:4px;font-size:.73rem;min-height:110px;}
+.vacation-request-detail h3{margin:0 0 7px;font-size:1rem;}
+.vacation-request-detail p{color:#52596b;line-height:1.55;}
+.vacation-detail-line{color:#52596b;margin-bottom:6px;}
+.vacation-detail-buttons{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;}
+.vacation-detail-buttons button{border-radius:4px;padding:7px 10px;font-size:.7rem;display:inline-flex;align-items:center;gap:6px;}
+.vacation-empty{border:1px dashed #d3d8e4;background:#f8f9fc;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px;color:#202638;font-size:.81rem;}
+.vacation-empty svg{color:#4d5870;}
+.vacation-empty button{border:1px solid #d3d8e4;background:#eef0f6;color:#202638;border-radius:5px;padding:7px 12px;margin-left:auto;}
+.vacation-error{display:flex;gap:8px;background:#fbecef;color:#a02f42;border:1px solid #e3a4af;padding:10px 12px;font-size:.75rem;}
+.vacation-loading{display:flex;gap:7px;color:#4d5870;font-size:.75rem;}
+.vacation-no-requests{color:#52596b;padding:9px;}
+.vacation-modal-backdrop{position:fixed;inset:0;z-index:60;background:#f8f9fcd8;display:flex;align-items:center;justify-content:center;padding:15px;}
+.vacation-modal{max-width:540px;width:100%;background:#f8f9fc;border:1px solid #d8dbe5;padding:22px;border-radius:8px;box-shadow:0 25px 80px #34364c99;}
+.vacation-modal-top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px;}
+.vacation-modal-top h2{margin:0;}
+.vacation-modal-top button{border:0;background:#eef0f6;color:#202638;}
+.vacation-modal form{display:flex;flex-direction:column;gap:13px;}
+.vacation-modal textarea{min-height:63px;resize:vertical;}
+.vacation-modal input,.vacation-modal select{width:100%;}
+.vacation-form-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.vacation-modal form p{font-size:.73rem;color:#52596b;line-height:1.5;}
+.vacation-modal-actions{display:flex;justify-content:flex-end;gap:10px;}
+@media(max-width:1640px){.vacation-layout{grid-template-columns:minmax(390px,1fr) minmax(430px,1fr);}.vacation-year-header,.vacation-year-row{grid-template-columns:190px minmax(360px,1fr);}.vacation-toolbar{gap:8px;}}
+@media(max-width:1250px){.vacation-layout{grid-template-columns:1fr;}.vacation-year-header,.vacation-year-row{grid-template-columns:240px minmax(400px,1fr);}.vacation-year-scroll{max-height:400px;overflow:auto;}.vacation-month-scroll{max-height:420px;}}
+@media(max-width:700px){.vacation-intro h1{font-size:1.55rem;}.vacation-toolbar>label{flex:1;min-width:120px;}.vacation-toolbar select{width:100%;max-width:none;}.vacation-toolbar-end{display:none;}.vacation-toolbar .vacation-new{flex:1;}.vacation-panel-head{align-items:flex-start;flex-wrap:wrap;}.vacation-bottom-panels{grid-template-columns:1fr;}.vacation-month-stats{flex-wrap:wrap;}.vacation-requests-grid{grid-template-columns:1fr;}.vacation-form-two{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){.vacation-module *{scroll-behavior:auto!important;transition:none!important;}}
+
+/* v0.7 jump from leave impact to actionable conflict analysis */
+.vacation-conflicts-link{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;background:#f8f9fc;border:1px solid #d3d8e4;border-radius:4px;color:#4d5870;font-size:.75rem;font-weight:750;text-align:left;}
+.vacation-conflicts-link:hover{background:#eef0f6;border-color:#d3d8e4;color:#202638;}
+.vacation-dot.cancelled{background:#8c94a5}

@@ -1,0 +1,13 @@
+# v0.8.2 – Weekly scheduling, write safety and optimization
+
+Upgrade from v0.8.0. No schema migration or data reset. Existing `max_minutes` / `max_hours` values are now interpreted as a weekly allowance (Monday 00:00 to Monday 00:00, local naive timestamps). Review the allowance values and reoptimize the existing plan if desired. A shift crossing the week boundary is split at midnight; rest and overlap rules still apply across boundaries. The optimizer still covers all active shifts; the calendar view is a filter, not a separate optimization scope.
+
+Shared weekly rules are used in CP-SAT, manual assignment validation, candidates and conflict analysis. Candidate details show the hours for each touched week. Existing 11-hour rest and absence constraints are unchanged. These are demonstration rules, not a complete labor-law implementation.
+
+`POST /api/plans/optimize?strategy=stability|fairness` defaults to stability. First minimize uncovered positions, then minimize lost feasible previous assignments or absolute deviations from weekly workload targets proportional to worker capacity, then the remaining objective. Each previous objective must be proven optimal before moving to the next. Shared solver time budget: 8 seconds, excluding model construction and API work. Return OPTIMAL only if all three passes prove optimality; otherwise FEASIBLE if a valid solution exists. Response includes strategy and proven objective names. No new persistence of solver metadata, no pinning or scenario branches yet.
+
+API mutations share a non-blocking process lock and, on PostgreSQL, a transaction-scoped advisory lock. Conflicting mutations return HTTP 409. This protects API writers before reading planning data; it does not isolate tenants, protect external SQL writers, or give read endpoints snapshot consistency. Public deployment is not enabled. Previous assignment versions are kept as before, not full historical master-data snapshots.
+
+Frontend: strategy selector, weekly load details, retained LeaveShift hotfix and Vite client declarations. Docker and CI use npm ci when a lockfile exists (npm install fallback for fresh ZIP). The updater preserves the user's package.json and lockfile; run `npm pkg set version=0.8.2` and `npm install --package-lock-only` in frontend to sync version metadata. Keep the locally audited Vite 7.3.8 or newer compatible fix. Full ZIP includes Vite 7.3.8 but no generated lockfile.
+
+Test with `docker compose up -d --build`, `docker compose exec backend python -m pytest -q`, `docker compose exec frontend npm run build`. The tests use disposable SQLite, not the live database. Actual OR-Tools and PostgreSQL integration require Docker/local verification. The public sandbox and full UI redesign are separate releases.

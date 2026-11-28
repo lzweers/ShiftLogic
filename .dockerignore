@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/*.tsbuildinfo
+**/*.db
+**/*.sqlite*
+**/.env*
+**/*.zip
+**/*.bak

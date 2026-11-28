@@ -1,0 +1,18 @@
+FROM node:22-alpine AS frontend
+WORKDIR /build
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FRONTEND_DIST=/app/static PORT=10000
+WORKDIR /app
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home --uid 10001 demo
+COPY backend/app ./app
+COPY --from=frontend /build/dist ./static
+USER demo
+EXPOSE 10000
+# One worker only: in-process admission control and session registry.
+CMD ["sh", "-c", "exec uvicorn app.sandbox:app --host 0.0.0.0 --port \"${PORT:-10000}\" --workers 1 --no-access-log --limit-concurrency 64"]
