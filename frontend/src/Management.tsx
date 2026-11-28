@@ -2,6 +2,7 @@ import ExplainButton from './ExplainButton';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Archive, CheckCircle2, ClipboardList, Plus, RotateCcw, Save, ShieldCheck, Trash2, AlertTriangle, Info, X } from 'lucide-react';
+import { formatDateTimeWithWeekday } from './dateFormat';
 
 export type ManagedWorker = { id:number; name:string; skills:string[]; max_hours:number; unavailable_dates:string[]; archived:boolean };
 export type ManagedEvent = { id:number; name:string; venue:string; archived:boolean };
@@ -20,7 +21,6 @@ const areas:{ id:Area; title:string; description:string }[] = [
   {id:'skills', title:'Qualifikationen', description:'Rollen und erforderliche Kenntnisse'},
 ];
 const emptyFields = ():Fields=>({name:'',venue:'',skills:[],max_hours:'18',event_id:'',label:'',skill:'',start:'',end:'',required:'1'});
-const formatDate = (iso:string) => new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short'}).format(new Date(iso));
 
 function initialFrom(area:Area, entry:Entry|null):Fields {
   const form=emptyFields();
@@ -117,7 +117,7 @@ export default function Management({catalog,onChanged,onNotice,onError}:Props) {
     if(area==='workers')return `${(row as ManagedWorker).skills.join(', ')} · ${(row as ManagedWorker).max_hours} h`;
     if(area==='events')return (row as ManagedEvent).venue;
     if(area==='shifts'){
-      const s=row as ManagedShift;return `${formatDate(s.start)} · ${s.skill} · ${s.required} Person(en)`;
+      const s=row as ManagedShift;return `${formatDateTimeWithWeekday(s.start)} · ${s.skill} · ${s.required} Person(en)`;
     }
     return 'Qualifikationskatalog';
   };
